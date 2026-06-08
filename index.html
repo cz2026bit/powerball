@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Powerball 历史号码统计</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #142033;
+        --muted: #667085;
+        --line: #d7dde8;
+        --panel: #ffffff;
+        --wash: #f4f7fb;
+        --blue: #1f6feb;
+        --red: #c8102e;
+        --green: #13795b;
+        --amber: #a16207;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        color: var(--ink);
+        background: var(--wash);
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        min-height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      button.primary {
+        border-color: var(--blue);
+        background: var(--blue);
+        color: #fff;
+      }
+
+      button:disabled {
+        cursor: progress;
+        opacity: 0.72;
+      }
+
+      .shell {
+        min-height: 100vh;
+      }
+
+      .topbar {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topbar-inner,
+      .main {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 18px 0;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 24px;
+        line-height: 1.15;
+      }
+
+      .subtle {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .main {
+        display: grid;
+        gap: 18px;
+        padding: 22px 0 34px;
+      }
+
+      .toolbar,
+      .summary,
+      .panel,
+      .notice {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 14px;
+        align-items: end;
+        padding: 16px;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(130px, 1fr));
+        gap: 12px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: #fff;
+        color: var(--ink);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        overflow: hidden;
+      }
+
+      .metric {
+        padding: 16px;
+        border-right: 1px solid var(--line);
+      }
+
+      .metric:last-child {
+        border-right: 0;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 5px;
+        font-size: 23px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .panel {
+        min-width: 0;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-head h2 {
+        font-size: 17px;
+      }
+
+      .tabs {
+        display: inline-flex;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #f8fafc;
+      }
+
+      .tab {
+        min-height: 34px;
+        border: 0;
+        padding: 0 12px;
+        background: transparent;
+      }
+
+      .tab.active {
+        background: #fff;
+        box-shadow: 0 1px 3px rgb(16 24 40 / 14%);
+      }
+
+      .table-wrap {
+        overflow: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 620px;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #edf1f6;
+        text-align: left;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 12px;
+        background: #fafbfd;
+      }
+
+      .ball {
+        display: inline-grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 50%;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        font-weight: 800;
+      }
+
+      .ball.red {
+        border-color: var(--red);
+        background: var(--red);
+        color: #fff;
+      }
+
+      .bar {
+        width: 100%;
+        min-width: 170px;
+        height: 9px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e8edf5;
+      }
+
+      .bar span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--blue);
+      }
+
+      .bar.red span {
+        background: var(--red);
+      }
+
+      .side {
+        display: grid;
+        gap: 18px;
+      }
+
+      .pick-list {
+        display: grid;
+        gap: 10px;
+        padding: 14px 16px 16px;
+      }
+
+      .pick {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fcfdff;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: #eef4ff;
+        color: #194185;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .tag.warn {
+        background: #fff7ed;
+        color: var(--amber);
+      }
+
+      .tag.ok {
+        background: #ecfdf3;
+        color: var(--green);
+      }
+
+      .notice {
+        padding: 12px 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .notice strong {
+        color: var(--ink);
+      }
+
+      .recent {
+        display: grid;
+        gap: 8px;
+        padding: 14px 16px 16px;
+      }
+
+      .draw {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid #edf1f6;
+      }
+
+      .draw:last-child {
+        border-bottom: 0;
+      }
+
+      .draw-balls {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+
+      .draw .ball {
+        width: 26px;
+        height: 26px;
+        font-size: 12px;
+      }
+
+      .file-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 0 16px 16px;
+      }
+
+      .status {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 900px) {
+        .topbar-inner,
+        .toolbar {
+          align-items: stretch;
+          grid-template-columns: 1fr;
+        }
+
+        .topbar-inner {
+          display: grid;
+        }
+
+        .controls,
+        .summary,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .metric {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .metric:last-child {
+          border-bottom: 0;
+        }
+
+        .actions {
+          justify-content: stretch;
+        }
+
+        .actions button {
+          flex: 1 1 150px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div>
+            <h1>Powerball 历史号码统计</h1>
+            <p class="subtle">从官方历史开奖页同步数据，按白球和 Powerball 分开计算经验出现概率。</p>
+          </div>
+          <div class="status" id="sourceStatus">等待加载数据</div>
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="toolbar">
+          <div class="controls">
+            <label>
+              统计范围
+              <select id="rangePreset">
+                <option value="recent1000">最近 1000 期</option>
+                <option value="all">全部历史</option>
+                <option value="current">当前规则期 2015-10-07 至今</option>
+                <option value="custom">自定义日期</option>
+              </select>
+            </label>
+            <label>
+              开始日期
+              <input id="startDate" type="date" />
+            </label>
+            <label>
+              结束日期
+              <input id="endDate" type="date" />
+            </label>
+            <label>
+              搜索号码
+              <input id="numberSearch" type="number" min="1" max="69" placeholder="例如 26" />
+            </label>
+          </div>
+          <div class="actions">
+            <button id="loadCache">读取缓存</button>
+            <button class="primary" id="refreshData">同步官方数据</button>
+          </div>
+        </section>
+
+        <section class="summary" aria-label="统计摘要">
+          <div class="metric">
+            <span class="subtle">开奖期数</span>
+            <strong id="drawCount">0</strong>
+          </div>
+          <div class="metric">
+            <span class="subtle">日期范围</span>
+            <strong id="dateRange">-</strong>
+          </div>
+          <div class="metric">
+            <span class="subtle">白球最低经验概率</span>
+            <strong id="lowestWhite">-</strong>
+          </div>
+          <div class="metric">
+            <span class="subtle">Powerball 最低经验概率</span>
+            <strong id="lowestRed">-</strong>
+          </div>
+        </section>
+
+        <section class="notice">
+          <strong>说明：</strong>这里的“概率”是历史样本中的出现频率，不是下期中奖预测。Powerball 每次开奖是独立随机事件，低频号码只表示过去出现较少。
+        </section>
+
+        <section class="grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>号码概率排行</h2>
+              <div class="tabs" role="tablist">
+                <button class="tab active" id="whiteTab">白球 1-69</button>
+                <button class="tab" id="redTab">Powerball</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>号码</th>
+                    <th>出现次数</th>
+                    <th>每期开奖出现概率</th>
+                    <th>占该球池比例</th>
+                    <th>相对热度</th>
+                  </tr>
+                </thead>
+                <tbody id="statsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="side">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>最低出现概率</h2>
+                <span class="tag warn" id="scopeTag">最近 1000 期</span>
+              </div>
+              <div class="pick-list" id="lowPicks"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>最近开奖</h2>
+                <span class="tag ok" id="latestTag">-</span>
+              </div>
+              <div class="recent" id="recentDraws"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>导入数据</h2>
+              </div>
+              <div class="file-row">
+                <input id="fileInput" type="file" accept=".csv,.json" />
+              </div>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script src="data/powerball-results.js"></script>
+    <script>
+      const state = {
+        rows: [],
+        activeKind: "white",
+        rangePreset: "recent1000",
+      };
+
+      const elements = {
+        sourceStatus: document.querySelector("#sourceStatus"),
+        rangePreset: document.querySelector("#rangePreset"),
+        startDate: document.querySelector("#startDate"),
+        endDate: document.querySelector("#endDate"),
+        numberSearch: document.querySelector("#numberSearch"),
+        loadCache: document.querySelector("#loadCache"),
+        refreshData: document.querySelector("#refreshData"),
+        drawCount: document.querySelector("#drawCount"),
+        dateRange: document.querySelector("#dateRange"),
+        lowestWhite: document.querySelector("#lowestWhite"),
+        lowestRed: document.querySelector("#lowestRed"),
+        statsBody: document.querySelector("#statsBody"),
+        lowPicks: document.querySelector("#lowPicks"),
+        recentDraws: document.querySelector("#recentDraws"),
+        whiteTab: document.querySelector("#whiteTab"),
+        redTab: document.querySelector("#redTab"),
+        scopeTag: document.querySelector("#scopeTag"),
+        latestTag: document.querySelector("#latestTag"),
+        fileInput: document.querySelector("#fileInput"),
+      };
+
+      function formatPercent(value) {
+        return `${(value * 100).toFixed(2)}%`;
+      }
+
+      function todayKey() {
+        const date = new Date();
+        const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+        return offsetDate.toISOString().slice(0, 10);
+      }
+
+      function dataStartDate() {
+        return state.rows.length ? state.rows.at(-1).date : "";
+      }
+
+      function applyDefaultDateRange() {
+        const latestRows = state.rows.slice(0, 1000);
+        elements.rangePreset.value = "recent1000";
+        elements.startDate.value = latestRows.at(-1)?.date || dataStartDate();
+        elements.endDate.value = latestRows[0]?.date || todayKey();
+      }
+
+      function setBusy(isBusy, text) {
+        elements.refreshData.disabled = isBusy;
+        elements.loadCache.disabled = isBusy;
+        elements.sourceStatus.textContent = text;
+      }
+
+      function normalizeRows(rows) {
+        return rows
+          .map((row) => {
+            const white = row.white || [row.n1, row.n2, row.n3, row.n4, row.n5]
+              .map(Number)
+              .filter(Number.isFinite);
+            const powerball = Number(row.powerball || row.pb || row.red);
+            return {
+              date: String(row.date || row.draw_date || row.drawDate || "").slice(0, 10),
+              white,
+              powerball,
+              powerPlay: row.powerPlay || row.power_play || "",
+            };
+          })
+          .filter((row) => /^\d{4}-\d{2}-\d{2}$/.test(row.date) && row.white.length === 5 && row.powerball)
+          .sort((a, b) => b.date.localeCompare(a.date));
+      }
+
+      function parseCsv(text) {
+        const lines = text.trim().split(/\r?\n/);
+        const headers = lines.shift().split(",").map((item) => item.trim());
+        return lines.map((line) => {
+          const values = line.split(",").map((item) => item.trim());
+          return headers.reduce((row, key, index) => {
+            row[key] = values[index];
+            return row;
+          }, {});
+        });
+      }
+
+      async function loadData(refresh = false) {
+        if (!refresh && window.POWERBALL_RESULTS) {
+          const payload = window.POWERBALL_RESULTS;
+          state.rows = normalizeRows(payload.results || []);
+          applyDefaultDateRange();
+          const synced = payload.syncedAt ? new Date(payload.syncedAt).toLocaleString() : "未知时间";
+          elements.sourceStatus.textContent = `${state.rows.length} 期开奖，本地缓存时间 ${synced}`;
+          render();
+          return;
+        }
+
+        setBusy(true, refresh ? "正在同步官方数据..." : "正在读取本地缓存...");
+        try {
+          const response = await fetch(`/api/results${refresh ? "?refresh=1" : ""}`);
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "数据读取失败");
+          state.rows = normalizeRows(payload.results || []);
+          applyDefaultDateRange();
+          const synced = payload.syncedAt ? new Date(payload.syncedAt).toLocaleString() : "未知时间";
+          const warning = payload.warning ? `；${payload.warning}` : "";
+          elements.sourceStatus.textContent = `${state.rows.length} 期开奖，缓存时间 ${synced}${warning}`;
+          render();
+        } catch (error) {
+          if (window.POWERBALL_RESULTS) {
+            const payload = window.POWERBALL_RESULTS;
+            state.rows = normalizeRows(payload.results || []);
+            applyDefaultDateRange();
+            elements.sourceStatus.textContent = `接口不可用，已使用本地缓存：${state.rows.length} 期开奖`;
+            render();
+            return;
+          }
+          elements.sourceStatus.textContent = `加载失败：${error.message}`;
+        } finally {
+          setBusy(false, elements.sourceStatus.textContent);
+        }
+      }
+
+      function currentRows() {
+        const start = elements.startDate.value;
+        const end = elements.endDate.value;
+        return state.rows.filter((row) => (!start || row.date >= start) && (!end || row.date <= end));
+      }
+
+      function calculateStats(rows, kind) {
+        const observedMax = rows.reduce((max, row) => {
+          const values = kind === "white" ? row.white : [row.powerball];
+          return Math.max(max, ...values);
+        }, 0);
+        const max = kind === "white" ? Math.max(69, observedMax) : Math.max(26, observedMax);
+        const counts = new Map(Array.from({ length: max }, (_, index) => [index + 1, 0]));
+        let totalHits = 0;
+
+        for (const row of rows) {
+          const values = kind === "white" ? row.white : [row.powerball];
+          for (const value of values) {
+            if (counts.has(value)) {
+              counts.set(value, counts.get(value) + 1);
+              totalHits += 1;
+            }
+          }
+        }
+
+        const highest = Math.max(...counts.values(), 1);
+        return [...counts.entries()]
+          .map(([number, count]) => ({
+            number,
+            count,
+            drawProbability: rows.length ? count / rows.length : 0,
+            poolShare: totalHits ? count / totalHits : 0,
+            heat: count / highest,
+          }))
+          .sort((a, b) => a.count - b.count || a.number - b.number);
+      }
+
+      function renderStatsTable(rows) {
+        const stats = calculateStats(rows, state.activeKind);
+        const query = Number(elements.numberSearch.value);
+        const filtered = query ? stats.filter((item) => item.number === query) : stats;
+        const kindClass = state.activeKind === "red" ? "red" : "";
+
+        elements.statsBody.innerHTML = filtered
+          .map(
+            (item) => `
+              <tr>
+                <td><span class="ball ${kindClass}">${item.number}</span></td>
+                <td>${item.count}</td>
+                <td>${formatPercent(item.drawProbability)}</td>
+                <td>${formatPercent(item.poolShare)}</td>
+                <td><div class="bar ${kindClass}"><span style="width:${Math.max(3, item.heat * 100)}%"></span></div></td>
+              </tr>
+            `
+          )
+          .join("");
+      }
+
+      function renderLowPicks(rows) {
+        const white = calculateStats(rows, "white").slice(0, 6);
+        const red = calculateStats(rows, "red").slice(0, 4);
+        const cards = [
+          ...white.map((item) => ({ ...item, kind: "白球", className: "" })),
+          ...red.map((item) => ({ ...item, kind: "Powerball", className: "red" })),
+        ];
+
+        elements.lowPicks.innerHTML = cards
+          .map(
+            (item) => `
+              <div class="pick">
+                <span class="ball ${item.className}">${item.number}</span>
+                <div>
+                  <strong>${item.kind}</strong>
+                  <div class="subtle">${item.count} 次，${formatPercent(item.drawProbability)}</div>
+                </div>
+                <span class="tag warn">低频</span>
+              </div>
+            `
+          )
+          .join("");
+
+        elements.lowestWhite.textContent = white[0] ? `${white[0].number} / ${formatPercent(white[0].drawProbability)}` : "-";
+        elements.lowestRed.textContent = red[0] ? `${red[0].number} / ${formatPercent(red[0].drawProbability)}` : "-";
+      }
+
+      function renderRecent(rows) {
+        elements.latestTag.textContent = state.rows[0]?.date || "-";
+        elements.recentDraws.innerHTML = rows
+          .slice(0, 8)
+          .map(
+            (row) => `
+              <div class="draw">
+                <span class="subtle">${row.date}</span>
+                <span class="draw-balls">
+                  ${row.white.map((number) => `<span class="ball">${number}</span>`).join("")}
+                  <span class="ball red">${row.powerball}</span>
+                </span>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function render() {
+        const rows = currentRows();
+        elements.drawCount.textContent = rows.length.toLocaleString();
+        elements.dateRange.textContent = rows.length ? `${rows.at(-1).date} ~ ${rows[0].date}` : "-";
+        elements.scopeTag.textContent = elements.rangePreset.options[elements.rangePreset.selectedIndex].textContent;
+        renderStatsTable(rows);
+        renderLowPicks(rows);
+        renderRecent(rows);
+      }
+
+      function setTab(kind) {
+        state.activeKind = kind;
+        elements.whiteTab.classList.toggle("active", kind === "white");
+        elements.redTab.classList.toggle("active", kind === "red");
+        const rows = currentRows();
+        const observedMax = rows.reduce((max, row) => {
+          const values = kind === "white" ? row.white : [row.powerball];
+          return Math.max(max, ...values);
+        }, 0);
+        elements.numberSearch.max = String(kind === "white" ? Math.max(69, observedMax) : Math.max(26, observedMax));
+        render();
+      }
+
+      elements.rangePreset.addEventListener("change", () => {
+        const preset = elements.rangePreset.value;
+        if (preset === "recent1000") {
+          applyDefaultDateRange();
+        }
+        if (preset === "all") {
+          elements.startDate.value = dataStartDate();
+          elements.endDate.value = todayKey();
+        }
+        if (preset === "current") {
+          elements.startDate.value = "2015-10-07";
+          elements.endDate.value = todayKey();
+        }
+        render();
+      });
+
+      elements.startDate.addEventListener("input", () => {
+        elements.rangePreset.value = "custom";
+        render();
+      });
+      elements.endDate.addEventListener("input", () => {
+        elements.rangePreset.value = "custom";
+        render();
+      });
+      elements.numberSearch.addEventListener("input", render);
+      elements.whiteTab.addEventListener("click", () => setTab("white"));
+      elements.redTab.addEventListener("click", () => setTab("red"));
+      elements.loadCache.addEventListener("click", () => loadData(false));
+      elements.refreshData.addEventListener("click", () => loadData(true));
+
+      elements.fileInput.addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const text = await file.text();
+        try {
+          const raw = file.name.endsWith(".json") ? JSON.parse(text) : parseCsv(text);
+          state.rows = normalizeRows(Array.isArray(raw) ? raw : raw.results || []);
+          applyDefaultDateRange();
+          elements.sourceStatus.textContent = `已导入 ${state.rows.length} 期开奖`;
+          render();
+        } catch (error) {
+          elements.sourceStatus.textContent = `导入失败：${error.message}`;
+        }
+      });
+
+      loadData(false);
+    </script>
+  </body>
+</html>
