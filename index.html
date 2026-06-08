@@ -333,160 +333,6 @@
         color: var(--ink);
       }
 
-      .poster-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 14px;
-        padding: 16px;
-      }
-
-      .poster-card {
-        display: grid;
-        gap: 10px;
-        min-width: 0;
-      }
-
-      .poster-thumb,
-      .poster-preview {
-        position: relative;
-        overflow: hidden;
-        border: 1px solid #d6cab7;
-        border-radius: 8px;
-        background: #efe7d8 center / cover no-repeat;
-        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 34%);
-      }
-
-      .poster-thumb {
-        aspect-ratio: 9 / 16;
-        cursor: pointer;
-      }
-
-      .poster-thumb.active {
-        outline: 2px solid #7a8a52;
-        outline-offset: 2px;
-      }
-
-      .poster-thumb::after,
-      .poster-preview::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background:
-          linear-gradient(180deg, rgb(56 42 26 / 14%), transparent 24%),
-          linear-gradient(0deg, rgb(58 48 36 / 10%), transparent 28%);
-        pointer-events: none;
-      }
-
-      .poster-logo {
-        position: absolute;
-        top: 7%;
-        left: 9%;
-        z-index: 1;
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 8px;
-        align-items: center;
-        color: #4d3b26;
-        letter-spacing: 0;
-      }
-
-      .poster-mark {
-        display: grid;
-        width: 28px;
-        height: 28px;
-        place-items: center;
-        border: 1px solid rgb(77 59 38 / 72%);
-        border-radius: 50%;
-        background: rgb(239 229 210 / 54%);
-        font-size: 10px;
-        font-weight: 800;
-      }
-
-      .poster-brand {
-        display: grid;
-        gap: 1px;
-        font-size: 10px;
-        line-height: 1.1;
-        font-weight: 800;
-      }
-
-      .poster-brand span:last-child {
-        color: #6f7f4b;
-        font-size: 9px;
-        font-weight: 700;
-      }
-
-      .poster-caption {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-
-      .poster-caption strong {
-        font-size: 14px;
-      }
-
-      .poster-caption button {
-        min-height: 34px;
-        padding: 0 10px;
-        color: #4d3b26;
-        border-color: #cbbda8;
-        background: #fbf7ef;
-      }
-
-      .poster-detail {
-        display: grid;
-        grid-template-columns: minmax(220px, 320px) 1fr;
-        gap: 16px;
-        padding: 0 16px 16px;
-      }
-
-      .poster-preview {
-        aspect-ratio: 9 / 16;
-      }
-
-      .poster-meta {
-        display: grid;
-        align-content: start;
-        gap: 12px;
-      }
-
-      .poster-meta h3 {
-        font-size: 22px;
-      }
-
-      .poster-meta p {
-        color: var(--muted);
-        line-height: 1.7;
-        font-size: 14px;
-      }
-
-      .poster-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-
-      .poster-actions a,
-      .poster-actions button {
-        display: inline-flex;
-        min-height: 40px;
-        align-items: center;
-        justify-content: center;
-        padding: 0 14px;
-        border: 1px solid #cbbda8;
-        border-radius: 8px;
-        background: #fbf7ef;
-        color: #4d3b26;
-        text-decoration: none;
-      }
-
-      .poster-actions button.primary {
-        border-color: #566637;
-        background: #566637;
-        color: #fff;
-      }
 
       .recent {
         display: grid;
@@ -570,8 +416,6 @@
 
         .controls,
         .summary,
-        .poster-grid,
-        .poster-detail,
         .grid {
           grid-template-columns: 1fr;
         }
@@ -591,10 +435,6 @@
 
         .actions button {
           flex: 1 1 150px;
-        }
-
-        .poster-grid {
-          grid-template-columns: repeat(2, 1fr);
         }
 
         .panel-head {
@@ -668,30 +508,6 @@
 
         <section class="notice">
           <strong>说明：</strong>这里的“概率”是历史样本中的出现频率，不是下期中奖预测。Powerball 每次开奖是独立随机事件，低频号码只表示过去出现较少。
-        </section>
-
-        <section class="panel" id="posterModule">
-          <div class="panel-head">
-            <h2>四季海报</h2>
-            <span class="tag ok">9:16 手机竖屏</span>
-          </div>
-          <div class="poster-grid" id="posterGrid"></div>
-          <div class="poster-detail">
-            <div class="poster-preview" id="posterPreview">
-              <div class="poster-logo" aria-hidden="true">
-                <span class="poster-mark">PB</span>
-                <span class="poster-brand"><span>POWERBALL</span><span>STATS</span></span>
-              </div>
-            </div>
-            <div class="poster-meta">
-              <h3 id="posterTitle">春 · 生发</h3>
-              <p id="posterDescription">米色纸感、咖色墨痕和低饱和绿色枝叶，中央保留大面积留白，适合后续写标题、文案或祝语。</p>
-              <div class="poster-actions">
-                <button class="primary" id="downloadPoster">下载带 Logo PNG</button>
-                <a id="openPosterAsset" href="assets/posters/spring.png" target="_blank" rel="noopener">打开原图</a>
-              </div>
-            </div>
-          </div>
         </section>
 
         <section class="grid">
@@ -807,159 +623,11 @@
         prizeDrawSelect: document.querySelector("#prizeDrawSelect"),
         prizeSummary: document.querySelector("#prizeSummary"),
         prizeBody: document.querySelector("#prizeBody"),
-        posterGrid: document.querySelector("#posterGrid"),
-        posterPreview: document.querySelector("#posterPreview"),
-        posterTitle: document.querySelector("#posterTitle"),
-        posterDescription: document.querySelector("#posterDescription"),
-        downloadPoster: document.querySelector("#downloadPoster"),
-        openPosterAsset: document.querySelector("#openPosterAsset"),
       };
-
-      const posters = [
-        {
-          id: "spring",
-          title: "春 · 生发",
-          season: "春",
-          image: "assets/posters/spring.png",
-          description: "米色纸感、咖色墨痕和低饱和绿色枝叶，中央保留大面积留白，适合后续写标题、文案或祝语。",
-        },
-        {
-          id: "summer",
-          title: "夏 · 清和",
-          season: "夏",
-          image: "assets/posters/summer.png",
-          description: "竹叶与浅墨水意围绕边缘展开，画面克制清爽，适合手机端长文、活动说明或轻量海报。",
-        },
-        {
-          id: "autumn",
-          title: "秋 · 收敛",
-          season: "秋",
-          image: "assets/posters/autumn.png",
-          description: "咖色山影、枯叶和苇草形成底部重心，留白更沉静，适合写有分量的主标题。",
-        },
-        {
-          id: "winter",
-          title: "冬 · 静藏",
-          season: "冬",
-          image: "assets/posters/winter.png",
-          description: "浅米纸面、松枝和冷静咖灰色墨痕，整体安静克制，适合新年、总结和祝福文字。",
-        },
-      ];
-
-      let activePoster = posters[0];
 
       function formatPercent(value) {
         return `${(value * 100).toFixed(2)}%`;
       }
-
-      function posterLogoMarkup() {
-        return `
-          <div class="poster-logo" aria-hidden="true">
-            <span class="poster-mark">PB</span>
-            <span class="poster-brand"><span>POWERBALL</span><span>STATS</span></span>
-          </div>
-        `;
-      }
-
-      function renderPosterCards() {
-        elements.posterGrid.innerHTML = posters
-          .map(
-            (poster) => `
-              <article class="poster-card">
-                <button class="poster-thumb ${poster.id === activePoster.id ? "active" : ""}" data-poster="${poster.id}" style="background-image:url('${poster.image}')" aria-label="${poster.title}">
-                  ${posterLogoMarkup()}
-                </button>
-                <div class="poster-caption">
-                  <strong>${poster.title}</strong>
-                  <button data-poster="${poster.id}" data-action="download">下载</button>
-                </div>
-              </article>
-            `
-          )
-          .join("");
-      }
-
-      function setActivePoster(id) {
-        activePoster = posters.find((poster) => poster.id === id) || posters[0];
-        elements.posterPreview.style.backgroundImage = `url('${activePoster.image}')`;
-        elements.posterPreview.innerHTML = posterLogoMarkup();
-        elements.posterTitle.textContent = activePoster.title;
-        elements.posterDescription.textContent = activePoster.description;
-        elements.openPosterAsset.href = activePoster.image;
-        renderPosterCards();
-      }
-
-      function loadImage(src) {
-        return new Promise((resolve, reject) => {
-          const image = new Image();
-          image.onload = () => resolve(image);
-          image.onerror = reject;
-          image.src = src;
-        });
-      }
-
-      function roundRectPath(ctx, x, y, width, height, radius) {
-        ctx.beginPath();
-        ctx.moveTo(x + radius, y);
-        ctx.arcTo(x + width, y, x + width, y + height, radius);
-        ctx.arcTo(x + width, y + height, x, y + height, radius);
-        ctx.arcTo(x, y + height, x, y, radius);
-        ctx.arcTo(x, y, x + width, y, radius);
-        ctx.closePath();
-      }
-
-      async function downloadPoster(poster = activePoster) {
-        const image = await loadImage(poster.image);
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        canvas.width = image.naturalWidth || image.width;
-        canvas.height = image.naturalHeight || image.height;
-
-        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-        const scale = canvas.width / 941;
-        const markSize = 72 * scale;
-        const left = 82 * scale;
-        const top = 116 * scale;
-        const gap = 18 * scale;
-
-        ctx.save();
-        ctx.globalAlpha = 0.72;
-        ctx.fillStyle = "rgba(239, 229, 210, 0.58)";
-        ctx.strokeStyle = "rgba(77, 59, 38, 0.78)";
-        ctx.lineWidth = 2 * scale;
-        ctx.beginPath();
-        ctx.arc(left + markSize / 2, top + markSize / 2, markSize / 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = "#4d3b26";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = `${24 * scale}px Georgia, serif`;
-        ctx.fillText("PB", left + markSize / 2, top + markSize / 2 + 1 * scale);
-
-        ctx.textAlign = "left";
-        ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = "#4d3b26";
-        ctx.font = `700 ${26 * scale}px Arial, sans-serif`;
-        ctx.fillText("POWERBALL", left + markSize + gap, top + 30 * scale);
-        ctx.fillStyle = "#6f7f4b";
-        ctx.font = `700 ${22 * scale}px Arial, sans-serif`;
-        ctx.fillText("STATS", left + markSize + gap, top + 58 * scale);
-
-        ctx.strokeStyle = "rgba(77, 59, 38, 0.42)";
-        ctx.lineWidth = 1.5 * scale;
-        roundRectPath(ctx, 38 * scale, 38 * scale, canvas.width - 76 * scale, canvas.height - 76 * scale, 18 * scale);
-        ctx.stroke();
-
-        const link = document.createElement("a");
-        link.download = `powerball-${poster.id}-poster.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-      }
-
       function todayKey() {
         const date = new Date();
         const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -1255,17 +923,6 @@
       elements.loadCache.addEventListener("click", () => loadData(false));
       elements.refreshData.addEventListener("click", () => loadData(true));
       elements.prizeDrawSelect.addEventListener("change", (event) => renderPrizeDetails(event.target.value));
-      elements.posterGrid.addEventListener("click", (event) => {
-        const target = event.target.closest("[data-poster]");
-        if (!target) return;
-        const poster = posters.find((item) => item.id === target.dataset.poster);
-        if (!poster) return;
-        setActivePoster(poster.id);
-        if (target.dataset.action === "download") {
-          downloadPoster(poster);
-        }
-      });
-      elements.downloadPoster.addEventListener("click", () => downloadPoster(activePoster));
 
       elements.fileInput.addEventListener("change", async (event) => {
         const file = event.target.files[0];
@@ -1281,8 +938,6 @@
           elements.sourceStatus.textContent = `导入失败：${error.message}`;
         }
       });
-
-      setActivePoster("spring");
       loadData(false);
     </script>
   </body>
