@@ -339,6 +339,31 @@
         padding: 14px 16px 16px;
       }
 
+      .prize-panel {
+        min-width: 0;
+      }
+
+      .prize-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .prize-controls select {
+        width: min(260px, 100%);
+      }
+
+      .prize-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
       .draw {
         display: flex;
         flex-wrap: wrap;
@@ -409,6 +434,11 @@
 
         .actions button {
           flex: 1 1 150px;
+        }
+
+        .panel-head {
+          align-items: stretch;
+          flex-direction: column;
         }
       }
     </style>
@@ -531,10 +561,36 @@
             </div>
           </aside>
         </section>
+
+        <section class="panel prize-panel">
+          <div class="panel-head">
+            <h2>每期开奖奖金分配</h2>
+            <div class="prize-controls">
+              <span class="tag ok" id="prizeCacheTag">最近 1000 期</span>
+              <select id="prizeDrawSelect" aria-label="选择开奖日期"></select>
+            </div>
+          </div>
+          <div class="prize-summary" id="prizeSummary"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>奖项</th>
+                  <th>普通中奖人数</th>
+                  <th>普通奖金</th>
+                  <th>Power Play 人数</th>
+                  <th>Power Play 奖金</th>
+                </tr>
+              </thead>
+              <tbody id="prizeBody"></tbody>
+            </table>
+          </div>
+        </section>
       </main>
     </div>
 
     <script src="data/powerball-results.js"></script>
+    <script src="data/powerball-prizes.js"></script>
     <script>
       const state = {
         rows: [],
@@ -562,6 +618,10 @@
         scopeTag: document.querySelector("#scopeTag"),
         latestTag: document.querySelector("#latestTag"),
         fileInput: document.querySelector("#fileInput"),
+        prizeCacheTag: document.querySelector("#prizeCacheTag"),
+        prizeDrawSelect: document.querySelector("#prizeDrawSelect"),
+        prizeSummary: document.querySelector("#prizeSummary"),
+        prizeBody: document.querySelector("#prizeBody"),
       };
 
       function formatPercent(value) {
@@ -761,6 +821,54 @@
           .join("");
       }
 
+      function renderPrizeSelector(rows) {
+        const prizes = window.POWERBALL_PRIZES?.prizes || {};
+        const eligible = rows.filter((row) => prizes[row.date]);
+        const current = elements.prizeDrawSelect.value;
+        const selected = eligible.some((row) => row.date === current) ? current : eligible[0]?.date || "";
+
+        elements.prizeCacheTag.textContent = window.POWERBALL_PRIZES
+          ? `已缓存 ${window.POWERBALL_PRIZES.count} 期`
+          : "无奖金缓存";
+        elements.prizeDrawSelect.innerHTML = eligible
+          .map((row) => `<option value="${row.date}">${row.date}</option>`)
+          .join("");
+        elements.prizeDrawSelect.value = selected;
+        renderPrizeDetails(selected);
+      }
+
+      function renderPrizeDetails(date) {
+        const prize = window.POWERBALL_PRIZES?.prizes?.[date];
+        const draw = state.rows.find((row) => row.date === date);
+
+        if (!prize || !draw) {
+          elements.prizeSummary.textContent = "当前日期范围内没有可用的奖金分配缓存。";
+          elements.prizeBody.innerHTML = "";
+          return;
+        }
+
+        elements.prizeSummary.innerHTML = `
+          <span><strong>${date}</strong></span>
+          <span>号码：${draw.white.join(" - ")} + Powerball ${draw.powerball}</span>
+          <span>预计奖池：${prize.estimatedJackpot || "-"}</span>
+          <span>现金价值：${prize.cashValue || "-"}</span>
+        `;
+
+        elements.prizeBody.innerHTML = prize.tiers
+          .map(
+            (tier) => `
+              <tr>
+                <td>${tier.name}</td>
+                <td>${tier.winners || "-"}</td>
+                <td>${tier.prize || "-"}</td>
+                <td>${tier.powerPlayWinners || "-"}</td>
+                <td>${tier.powerPlayPrize || "-"}</td>
+              </tr>
+            `
+          )
+          .join("");
+      }
+
       function render() {
         const rows = currentRows();
         elements.drawCount.textContent = rows.length.toLocaleString();
@@ -769,6 +877,7 @@
         renderStatsTable(rows);
         renderLowPicks(rows);
         renderRecent(rows);
+        renderPrizeSelector(rows);
       }
 
       function setTab(kind) {
@@ -813,6 +922,7 @@
       elements.redTab.addEventListener("click", () => setTab("red"));
       elements.loadCache.addEventListener("click", () => loadData(false));
       elements.refreshData.addEventListener("click", () => loadData(true));
+      elements.prizeDrawSelect.addEventListener("change", (event) => renderPrizeDetails(event.target.value));
 
       elements.fileInput.addEventListener("change", async (event) => {
         const file = event.target.files[0];
